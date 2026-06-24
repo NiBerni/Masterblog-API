@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "author": "John Smith",
+    "title": "My First Blog Post Update",
+    "content": "This is my first blog post And I updated it"
+  },
+  {
+    "id": 2,
+    "author": "Jane Doe",
+    "title": "My Second Blog Post",
+    "content": "This is my second blog post."
+  }
+]
