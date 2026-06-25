@@ -1,4 +1,14 @@
-""" """
+"""
+Provides utilities for managing blog posts, including loading, saving,
+searching, adding, deleting, and updating posts.
+
+This module offers a simple interface for interacting with a collection of
+blog posts stored in a JSON file. It defines functions to perform common
+CRUD (Create, Read, Update, Delete) operations on post data, handling file
+I/O and JSON serialization/deserialization. The module ensures data
+integrity by managing unique post identifiers and gracefully handling
+file-related errors.
+"""
 
 import json
 import os
