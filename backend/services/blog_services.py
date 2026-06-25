@@ -1,32 +1,36 @@
 import json
 import os
 
-DATA_FILE_PATH = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "data.json")
-)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_FILE_PATH = os.path.abspath(os.path.join(BASE_DIR, "data.json"))
+
+
+def load_posts() -> list[dict]:
+    """"""
+    if not os.path.exists(DATA_FILE_PATH):
+        return []
+    try:
+        with open(DATA_FILE_PATH, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except (json.JSONDecodeError, IOError):
+        return []
+
+
+def save_posts(posts: list[dict]) -> bool:
+    try:
+        with open(DATA_FILE_PATH, "w", encoding="utf-8") as file:
+            json.dump(posts, file, indent=4, ensure_ascii=False)
+        return True
+    except IOError:
+        return False
 
 
 def get_all_posts() -> list:
-    """
-    Fetches all blog posts from the JSON storage file.
-
-    Acts as a decoupled service function that can be used by both
-    standard web view and API endpoints.
-
-    :return: A list of dictionaries containing blog post data. Returns an empty list if the file is missing or invalid.
-    :rtype: list
-    """
-    if not os.path.exists(DATA_FILE_PATH):
-        return []
-
-    with open(DATA_FILE_PATH, "r", encoding="utf-8") as file:
-        try:
-            return json.load(file)
-        except json.JSONDecodeError:
-            return []
+    """ """
+    return load_posts()
 
 
-def add_post(author: str, title: str, content: str) -> dict:
+def add_post(title: str, content: str) -> dict:
     """
     Adds a new blog post to the JSON storage file.
 
@@ -39,17 +43,14 @@ def add_post(author: str, title: str, content: str) -> dict:
     :return: The newly created blog post dictionary.
     :rtype: dict
     """
-    posts = get_all_posts()
-    # Generate a new unique ID based on the max ID currently in the file
+    posts = load_posts()
     new_id = 1
     if posts:
         new_id = max(post.get("id", 0) for post in posts) + 1
 
-    new_post = {"id": new_id, "author": author, "title": title, "content": content}
+    new_post = {"id": new_id, "title": title, "content": content}
     posts.append(new_post)
-
-    with open(DATA_FILE_PATH, "w", encoding="utf-8") as file:
-        json.dump(posts, file, indent=4)
+    save_posts(posts)
 
     return new_post
 
@@ -65,17 +66,15 @@ def delete_post(post_id: int) -> bool:
     :return: True if a post was successfully deleted, False otherwise.
     :rtype: bool
     """
-    posts = get_all_posts()
+    posts = load_posts()
 
     # Filter out the post with the given id
     updated_posts = [post for post in posts if post.get("id") != post_id]
-    if len(posts) == len(updated_posts):
-        return False
+    if len(posts) > len(updated_posts):
+        save_posts(updated_posts)
+        return True
 
-    with open(DATA_FILE_PATH, "w", encoding="utf-8") as file:
-        json.dump(updated_posts, file, indent=4)
-
-    return True
+    return False
 
 
 def fetch_post_by_id(post_id: int) -> dict | None:
@@ -94,7 +93,7 @@ def fetch_post_by_id(post_id: int) -> dict | None:
     return None
 
 
-def update_post(post_id: int, author: str, title: str, content: str) -> dict | None:
+def update_post(post_id: int, title: str, content: str) -> dict | None:
     """
     Updates an existing blog post in the JSON storage file.
 
@@ -109,7 +108,6 @@ def update_post(post_id: int, author: str, title: str, content: str) -> dict | N
 
     for post in posts:
         if post.get("id") == post_id:
-            post["author"] = author
             post["title"] = title
             post["content"] = content
 
