@@ -33,10 +33,10 @@ python -m venv venv
 ```
 
 3. **Install the required dependencies:**
-   *(Based on the internal imports, the application requires Flask and Flask-CORS)*
+   *(Based on the internal imports, the application requires Flask, Flask-CORS, and Flask-Swagger-UI)*
 
 ```shell script
-pip install flask flask-cors
+pip install flask flask-cors flask_swagger_ui
 ```
 
 ## Environment Variables
